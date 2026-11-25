@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% from "_m.html" import strip %}
+{% block content %}
+<h1>Administration</h1>
+{{ strip([('Users', k.users), ('Active', k.active), ('Modules', k.courses), ('Enrolments', k.enrolments), ('Certificates', k.certificates), ('Uploads', k.uploads), ('Submissions', k.submissions)]) }}
+<div class="grid2"><div class="panel"><h3>Users by role</h3><ul>{% for r in roles %}<li>{{ r.role }}: {{ r.n }}</li>{% endfor %}</ul></div>
+<div class="panel {{ 'research' if research_ok else 'warn' }}"><h3>Research engine</h3>{% if research_ok %}<p>Outputs available. Generated {{ generated }}.</p><a href="{{ url_for('admin.research') }}">Open Research Engine Analytics</a>{% else %}<p>No research outputs found. Run <code>python -m research_engine.run_research --data-dir data/raw/oulad</code>.</p>{% endif %}</div></div>
+<h2>Recent activity</h2><div class="tw"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th></tr></thead><tbody>{% for l in logs %}<tr><td>{{ l.created_at|dt }}</td><td>{{ l.email or '-' }}</td><td>{{ l.action }}</td><td>{{ l.detail }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

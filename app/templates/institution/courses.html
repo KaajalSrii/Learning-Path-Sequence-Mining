@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}
+{% block content %}
+<h1>Offered modules</h1><p>Select the catalogue modules your institution offers.</p>
+<form method="post">{{ csrf() }}<div class="tw"><table><thead><tr><th>Offer</th><th>Module</th><th class="n">Your students enrolled</th><th class="n">Completed</th></tr></thead><tbody>
+{% for c in rows %}{% set s = stats.get(c.code) %}<tr><td><input type="checkbox" name="code" value="{{ c.code }}" id="c{{ c.code }}" {{ 'checked' if c.offered }}></td><td><label for="c{{ c.code }}" style="margin:0">{{ c.code }}</label></td><td class="n">{{ s.enrolled if s else 0 }}</td><td class="n">{{ s.completed if s else 0 }}</td></tr>{% endfor %}</tbody></table></div>
+<p><button class="btn">Save offered modules</button></p></form>
+{% endblock %}

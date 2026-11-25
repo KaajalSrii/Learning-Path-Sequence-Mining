@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% from "_m.html" import bar, src %}
+{% block content %}
+<h1>My learning</h1>{{ src('platform') }}
+<h2>Progress</h2>
+{% if prog %}<div class="tw"><table><thead><tr><th>Module</th><th>Lessons</th><th>Assignments</th><th>Progress</th><th>Certificate</th></tr></thead><tbody>
+{% for p in prog %}<tr><td><a href="{{ url_for('student.course', code=p.code) }}">{{ p.code }}</a></td><td>{{ p.progress.lessons_done }}/{{ p.progress.lessons_total }}</td><td>{{ p.progress.assignments_submitted }}/{{ p.progress.assignments_total }}</td><td style="min-width:150px">{{ bar(p.progress.percent) }}{{ p.progress.percent }}%</td>
+<td>{% if p.completed_at %}<span class="pill good">Complete</span>{% elif p.cert_pending_grading %}<span class="pill" title="All lessons and assignments done — waiting for teacher to grade your submission">⏳ Pending grading</span>{% else %}<span class="pill">In progress</span>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% else %}<p class="empty-note">You have no enrolments yet.</p>{% endif %}
+<h2>Certificates</h2>
+{% if certs %}<ul>{% for c in certs %}<li>{{ c.title }} ({{ c.code }}), issued {{ c.issued_at|dt }}, no. {{ c.certificate_no }} &middot; <a href="{{ url_for('student.certificate', cid=c.id) }}">Download PDF</a></li>{% endfor %}</ul>
+<p class="muted">Platform-issued certificates only; they are not Open University qualifications.</p>{% else %}<p class="empty-note">Complete every lesson and assignment of a module to earn a certificate. If assignments are awaiting grading your certificate will be issued automatically once the teacher grades them.</p>{% endif %}
+<h2>Badges</h2>
+{% for b in badges %}<div class="badge {{ 'earned' if b.awarded_at }}"><span class="dot" aria-hidden="true"></span><div><strong>{{ b.name }}</strong> {% if b.awarded_at %}<small>earned {{ b.awarded_at|dt }}</small>{% else %}<small>not yet earned</small>{% endif %}<br><small>{{ b.description }}</small></div></div>{% endfor %}
+{% endblock %}

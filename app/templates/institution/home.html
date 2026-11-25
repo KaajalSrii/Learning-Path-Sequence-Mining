@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "_m.html" import strip, csrf, src %}
+{% block content %}
+<h1>{{ i.name }}</h1>{{ src('platform') }}
+{{ strip([('Teachers', teachers), ('Students', students), ('Modules offered', offered), ('Student certificates', certs)]) }}
+<details><summary>Edit institution profile</summary><form method="post" action="{{ url_for('institution.profile') }}">{{ csrf() }}<label for="nm">Name</label><input id="nm" name="name" value="{{ i.name }}" maxlength="150" required><label for="ds">Description</label><textarea id="ds" name="description" maxlength="1000">{{ i.description }}</textarea><p><button class="btn sm">Save</button></p></form></details>
+<h2>Your students on this platform</h2>
+<p class="muted">Operational platform records of your own members. They are not OULAD research data, and the platform records no withdrawals; historical withdrawal trends are on the Learning Path Insights page.</p>
+<div class="grid2"><div>{{ charts.mod }}</div><div>{{ charts.enrol }}</div><div>{{ charts.done }}</div></div>
+<p><a class="btn alt" href="{{ url_for('institution.report_platform') }}">Download platform report (CSV)</a></p>
+{% endblock %}

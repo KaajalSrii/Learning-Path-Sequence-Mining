@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_m.html" import post %}
+{% block content %}
+<h1>My modules</h1><p>Choose the catalogue modules you teach. You can then add lessons, videos, materials and assignments to them.</p>
+<div class="tw"><table><thead><tr><th>Module</th><th>About</th><th></th></tr></thead><tbody>
+{% for c in rows %}<tr><td><strong>{{ c.code }}</strong></td><td>{{ c.description }}</td><td>
+{% if c.mine %}<a href="{{ url_for('teacher.manage', code=c.code) }}">Manage</a>
+<form class="inline" method="post" action="{{ url_for('teacher.teach', code=c.code) }}" data-confirm="Stop managing {{ c.code }}?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="action" value="leave"><button class="btn sm alt">Stop managing</button></form>
+{% else %}<form class="inline" method="post" action="{{ url_for('teacher.teach', code=c.code) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm">Manage this module</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

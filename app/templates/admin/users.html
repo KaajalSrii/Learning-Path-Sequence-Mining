@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}
+{% block content %}
+<h1>Users and roles</h1>
+<form method="get" class="row"><label for="q" style="margin:0">Search</label><input id="q" name="q" value="{{ q }}" style="max-width:260px"><button class="btn sm">Search</button></form>
+<div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Last log-in</th><th></th></tr></thead><tbody>
+{% for u in rows %}<tr><td>{{ u.full_name }}{% if u.is_demo %} <span class="pill gold">demo</span>{% endif %}</td><td>{{ u.email }}</td>
+<td><form class="inline" method="post" action="{{ url_for('admin.set_role', uid=u.id) }}">{{ csrf() }}<label class="muted" for="r{{ u.id }}" style="display:none">Role</label><select id="r{{ u.id }}" name="role" style="width:130px" {{ 'disabled' if u.id == user.id }}>{% for ro in roles %}<option {{ 'selected' if ro == u.role }}>{{ ro }}</option>{% endfor %}</select> {% if u.id != user.id %}<button class="btn sm alt">Set</button>{% endif %}</form></td>
+<td>{% if u.is_active %}<span class="pill good">Active</span>{% else %}<span class="pill bad">Deactivated</span>{% endif %}</td><td>{{ u.last_login_at|dt }}</td>
+<td>{% if u.id != user.id %}<form class="inline" method="post" action="{{ url_for('admin.set_active', uid=u.id) }}" data-confirm="Change this account's status?">{{ csrf() }}<button class="btn sm alt">{{ 'Deactivate' if u.is_active else 'Activate' }}</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

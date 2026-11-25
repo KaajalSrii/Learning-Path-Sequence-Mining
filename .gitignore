@@ -1,0 +1,15 @@
+﻿.venv/
+__pycache__/
+*.pyc
+.env
+instance/
+*.sqlite3
+
+# ZIP archives
+*.zip
+
+# Original OULAD dataset
+/data/raw/oulad/
+
+# Generated learner-level intermediate data
+/data/processed/*.csv

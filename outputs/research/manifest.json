@@ -1,0 +1,74 @@
+{
+  "engine_version": "1.0.0",
+  "generated_utc": "2026-11-19T09:26:22+00:00",
+  "python": "3.14.2",
+  "pandas": "3.1.1",
+  "numpy": "2.5.5",
+  "config": {
+    "min_support_count": 10,
+    "max_pattern_len": 4,
+    "levels": [
+      2,
+      3
+    ],
+    "primary_level": 3,
+    "two_step_days": 335,
+    "one_step_days": 90,
+    "wilson_z": 1.96,
+    "cluster_k_min": 2,
+    "cluster_k_max": 8,
+    "cluster_stability_seeds": 5,
+    "silhouette_sample": 5000,
+    "random_state": 42,
+    "cv_folds": 5,
+    "include_vle": false
+  },
+  "inputs_sha256": {
+    "studentInfo.csv": "815fbc3e2de29f79900bc63f0345a35db62c9146afaa1d86e7107b8b3beffc60",
+    "studentRegistration.csv": "bbc87a0de1fe2a9ec6decce1ca6c1a02cf17b54ad3bdcc673fc6413b41c61d47",
+    "courses.csv": "4f16eee7454b15e109b0a21a0e43be820e6846ed6f9301bb7feb5ab5ad737a75",
+    "studentAssessment.csv": "b1839e17618a5de36b6d189a242d3123f7939a56c8c9ccef0c17b9199c614a6b"
+  },
+  "reconciliation_with_audit": {
+    "audit_summary_found": true,
+    "checks": {
+      "1_total_enrolment_records": {
+        "audit": 32593,
+        "engine": 32593,
+        "match": true
+      },
+      "2_total_unique_learners": {
+        "audit": 28785,
+        "engine": 28785,
+        "match": true
+      },
+      "11_eligible_histories_strict_and_known_outcomes": {
+        "audit": 643,
+        "engine": 643,
+        "match": true
+      }
+    },
+    "all_match": true
+  },
+  "outputs": [
+    "association_concurrent_pairs.csv",
+    "cluster_distribution.csv",
+    "cluster_profiles.csv",
+    "cluster_validity.csv",
+    "duplicate_conflicts.csv",
+    "evaluation_next_module_L2.csv",
+    "evaluation_next_module_L3.csv",
+    "module_catalogue.csv",
+    "outcome_definitions.json",
+    "popularity_baseline.csv",
+    "popularity_vs_sequences_L2.csv",
+    "popularity_vs_sequences_L3.csv",
+    "preprocessing_report.json",
+    "presentations.csv",
+    "ranked_sequences_L2.csv",
+    "ranked_sequences_L3.csv",
+    "research_summary.json",
+    "sequences_L2.csv",
+    "sequences_L3.csv"
+  ]
+}

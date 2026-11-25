@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% macro body() %}<h1>{{ title }}</h1><p>{{ text }}</p><p><a class="btn" href="{{ url_for('public.landing') }}">Back to the start</a></p>{% endmacro %}
+{% block content %}{{ body() }}{% endblock %}
+{% block public %}<div class="wrap" style="padding-top:2rem">{{ body() }}</div>{% endblock %}

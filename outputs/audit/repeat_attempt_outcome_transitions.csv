@@ -1,0 +1,10 @@
+first_final_result,last_final_result,learner_modules
+Withdrawn,Withdrawn,460
+Withdrawn,Fail,375
+Withdrawn,Pass,281
+Fail,Fail,52
+Withdrawn,Distinction,40
+Fail,Pass,33
+Fail,Withdrawn,24
+Pass,Withdrawn,5
+Fail,Distinction,1

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>System</h1><p>Non-secret configuration. Secrets are read from environment variables and never displayed.</p>
+<div class="tw"><table><tbody>{% for k, v in info.items() %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

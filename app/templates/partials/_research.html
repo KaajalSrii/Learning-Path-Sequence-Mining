@@ -1,0 +1,43 @@
+{% from "_m.html" import empty %}
+{% macro unavailable(is_admin=false) %}
+{{ empty("Research results are not available yet", "The research engine has not produced outputs for this platform. " ~ ("Run: python -m research_engine.run_research --data-dir data/raw/oulad, then reload this page." if is_admin else "Please ask an administrator to run the research engine.")) }}
+{% endmacro %}
+{% macro level_switch(r) %}
+<div class="panel research"><span class="src research">Historical OULAD research</span>
+<p><strong>Chronology level:</strong> {% for lv in r.levels %}<a class="btn sm {{ '' if lv == r.level else 'alt' }}" href="?level={{ lv }}">{{ 'L' ~ lv }}{% if lv == r.primary %} (primary){% endif %}</a> {% endfor %}</p>
+<p class="muted">{{ r.level_label }}. Every result is an association in past data, not a cause.</p></div>
+{% endmacro %}
+{% macro ranked_table(rows, plain=false, withdrawal=false) %}
+{% if not rows %}<p class="empty-note">No module sequence has enough historical learners at this level.</p>{% else %}
+<div class="tw"><table><thead><tr><th>Rank</th><th>Sequence</th><th class="n">Historical learners</th><th class="n">Support</th><th class="n">Confidence</th><th class="n">Lift</th><th class="n">Withdrawal</th><th class="n">Wd. lift</th>{% if not plain %}<th class="n">Fail</th><th>95% interval</th><th class="n">q</th>{% endif %}</tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.rank_withdrawal|int if withdrawal else r.rank|int }}</td><td><strong>{{ r.pattern }}</strong>{% if plain %}<br><small>Of {{ r.support_count }} past learners who took {{ r.prefix }} then {{ r.last_module }}, {{ r.conf }} completed {{ r.last_module }}.</small>{% endif %}</td>
+<td class="n">{{ r.support_count }}</td><td class="n">{{ r.support_pct }}</td><td class="n">{{ r.conf }}</td><td class="n"><span class="pill {{ 'good' if r.lift_completion and r.lift_completion > 1 else 'gold' }}">{{ r.lift }}</span></td>
+<td class="n">{{ r.wd }}</td><td class="n">{{ r.wd_lift }}</td>{% if not plain %}<td class="n">{{ r.fail }}</td><td>{{ r.ci }}</td><td class="n">{{ r.q }}</td>{% endif %}</tr>{% endfor %}
+</tbody></table></div>{% endif %}
+{% endmacro %}
+{% macro insufficient(rows, min_support) %}
+{% if rows %}<details><summary>{{ rows|length }} observed module pair(s) below the minimum of {{ min_support }} learners (insufficient evidence)</summary>
+<div class="tw"><table><thead><tr><th>Sequence</th><th class="n">Historical learners</th><th>Status</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.pattern }}</td><td class="n">{{ r.support_count }}</td><td>{{ r.evidence_note }}. Not ranked and not used for recommendations.</td></tr>{% endfor %}</tbody></table></div></details>{% endif %}
+{% endmacro %}
+{% macro metric_guide(r) %}
+<details><summary>What do support, confidence, lift and withdrawal association mean?</summary>
+<dl>{% for t, d in r.metric_help %}<dt><strong>{{ t }}</strong></dt><dd>{{ d }}</dd>{% endfor %}</dl></details>
+{% endmacro %}
+{% macro limits(r) %}
+<details><summary>Limitations of this research</summary><ul>{% for l in r.limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+<p class="muted">Module codes (AAA to GGG) are anonymised in the dataset; no course names are published, so none are shown.</p></details>
+{% endmacro %}
+{% macro popularity(r) %}
+<div class="grid2"><div>{{ r.charts.popularity }}</div>
+<div><h3>Popularity versus mined sequences</h3><p class="muted">Popularity counts how many different learners enrolled. It says nothing about completion, so it is the baseline the sequences are compared with.</p>
+<div class="tw"><table><thead><tr><th>Module</th><th class="n">Popularity rank</th><th class="n">Learners</th><th>Best sequence ending here</th></tr></thead><tbody>
+{% for c in r.compare %}<tr><td>{{ c.code_module }}</td><td class="n">{{ c.popularity_rank }}</td><td class="n">{{ c.n_learners }}</td><td>{{ c.best_sequence or 'none with enough learners' }}</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endmacro %}
+{% macro clusters(r) %}
+{% if r.clusters %}<p class="muted">Learner clusters group learners by their enrolment history and outcomes (K-Means, k = {{ r.summary.clustering.chosen_k }}). They describe learner types and are kept separate from the sequence results.</p>
+{{ r.charts.clusters }}
+<div class="tw"><table><thead><tr><th>Cluster</th><th>Label</th><th class="n">Learners</th><th>What stands out</th></tr></thead><tbody>
+{% for c in r.clusters %}<tr><td>{{ c.cluster|int }}</td><td>{{ c.label }}</td><td class="n">{{ c['size']|int }}</td><td>{{ c.interpretation }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty-note">No clustering output available.</p>{% endif %}
+{% endmacro %}

@@ -1,0 +1,8 @@
+code_module,popularity_rank,n_learners,n_frequent_sequences_ending_here,learners_following_a_frequent_sequence,best_sequence,best_sequence_rank,best_sequence_confidence
+BBB,1,7692,1,25,GGG -> BBB,2.0,0.52
+FFF,2,7397,1,12,DDD -> FFF,4.0,0.4166666666666667
+DDD,3,5848,0,0,,,
+CCC,4,4251,3,293,DDD -> CCC,1.0,0.4573643410852713
+EEE,5,2859,0,0,,,
+GGG,6,2525,0,0,,,
+AAA,7,712,0,0,,,

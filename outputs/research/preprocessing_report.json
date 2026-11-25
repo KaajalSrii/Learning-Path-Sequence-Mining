@@ -1,0 +1,55 @@
+{
+  "rows": {
+    "studentInfo": 32593,
+    "studentRegistration": 32593,
+    "courses": 22,
+    "enrolments_after_dedup": 32593
+  },
+  "missing_values_raw": {
+    "studentInfo": {},
+    "studentRegistration": {}
+  },
+  "data_quality": {
+    "info_rows": 32593,
+    "info_duplicate_keys": 0,
+    "info_exact_duplicate_rows": 0,
+    "info_keys_with_multiple_rows": 0,
+    "info_conflicting_keys": 0,
+    "info_relevant_conflicting_keys": 0,
+    "reg_rows": 32593,
+    "reg_duplicate_keys": 0,
+    "reg_exact_duplicate_rows": 0,
+    "reg_keys_with_multiple_rows": 0,
+    "reg_conflicting_keys": 0,
+    "reg_relevant_conflicting_keys": 0,
+    "courses_duplicate_keys": 0,
+    "in_info_only": 0,
+    "in_registration_only": 0,
+    "enrolments_without_course_length": 0,
+    "missing_final_result": 0,
+    "unrecognised_final_result": 0,
+    "missing_date_registration": 45,
+    "withdrawn_without_unregistration_date": 93,
+    "non_withdrawn_with_unregistration_date": 9,
+    "quarantined_learners": 0,
+    "quarantined_enrolments": 0,
+    "conflicting_keys_total": 0
+  },
+  "outcome_counts": {
+    "Pass": 12361,
+    "Withdrawn": 10156,
+    "Fail": 7052,
+    "Distinction": 3024
+  },
+  "withdrawn_without_unregistration_date": 93,
+  "withdrawn_without_date_treatment": "kept as Withdrawn; end falls back to the scheduled end (end_basis=scheduled_end_withdrawal_date_missing); NO date invented",
+  "fail_with_unregistration_date": 9,
+  "fail_with_date_treatment": "remain Fail; the date is ignored and never used as an end",
+  "treatments": [
+    "exact duplicate keys removed; keys with conflicting outcome/registration quarantined (learner excluded)",
+    "repeated attempts collapsed to one step per learner-module (first observed presentation)",
+    "date_registration missing -> not used as evidence (L3 impossible); median imputation only for clustering",
+    "identifiers (id_student, code_module) are never scaled or used as numeric features",
+    "numeric clustering features scaled with StandardScaler"
+  ]
+}

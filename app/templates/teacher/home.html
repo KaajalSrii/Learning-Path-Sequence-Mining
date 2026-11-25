@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% from "_m.html" import strip, src %}
+{% block content %}
+<h1>Teacher overview</h1>{{ src('platform') }}
+{{ strip([('Modules managed', mods|length), ('Students', k.students or 0), ('Enrolments', k.enrolments or 0), ('Completions', k.completed or 0), ('Submissions to grade', pending)]) }}
+<h2>Your modules</h2>
+{% if mods %}<div class="tw"><table><thead><tr><th>Module</th><th class="n">Enrolled</th><th class="n">Completed</th><th></th></tr></thead><tbody>
+{% for m in mods %}<tr><td><strong>{{ m.code }}</strong></td><td class="n">{{ m.n }}</td><td class="n">{{ m.done }}</td><td><a href="{{ url_for('teacher.manage', code=m.code) }}">Manage content and students</a></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="panel warn"><h3>You manage no modules yet</h3><p>Choose modules under <a href="{{ url_for('teacher.modules') }}">My modules</a> to add lessons, videos and assignments.</p></div>{% endif %}
+<h2>Recent submissions</h2>
+{% if recent %}<ul>{% for r in recent %}<li>{{ r.full_name }} submitted <strong>{{ r.title }}</strong> <small>{{ r.submitted_at|dt }}</small></li>{% endfor %}</ul>{% else %}<p class="empty-note">No submissions yet.</p>{% endif %}
+<p><a class="btn alt" href="{{ url_for('teacher.analytics') }}">Open Sequence Analytics</a></p>
+{% endblock %}

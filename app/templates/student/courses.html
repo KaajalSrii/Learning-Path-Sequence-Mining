@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, empty %}
+{% block content %}
+<h1>Courses</h1>
+<p>The catalogue is the seven anonymised OULAD modules. Names are not published in the dataset, so only module codes are shown.</p>
+<form method="get" class="row"><label for="q" style="margin:0">Search</label><input id="q" name="q" value="{{ q }}" maxlength="50" style="max-width:260px"><button class="btn sm">Search</button></form>
+{% if not courses %}{{ empty('No module matches', 'Try a different search term or clear the search box.') }}{% else %}
+<div class="tw"><table><thead><tr><th>Module</th><th>About</th><th class="n">Learners in OULAD</th><th>Popularity rank</th><th></th></tr></thead><tbody>
+{% for c in courses %}{% set p = pop.get(c.code) %}<tr><td><strong>{{ c.code }}</strong></td><td>{{ c.description }}</td>
+<td class="n">{{ p.n_learners if p else 'n/a' }}</td><td class="n">{{ p.popularity_rank if p else 'n/a' }}</td>
+<td><a href="{{ url_for('student.course', code=c.code) }}">View</a>{% if c.code in mine %} <span class="pill good">Enrolled</span>{% else %}
+<form class="inline" method="post" action="{{ url_for('student.enrol', code=c.code) }}">{{ csrf() }}<button class="btn sm">Enrol</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">Learner counts and popularity rank come from the historical OULAD dataset, not from this platform.</p>{% endif %}
+{% endblock %}

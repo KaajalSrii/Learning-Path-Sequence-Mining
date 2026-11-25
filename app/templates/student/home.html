@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% from "_m.html" import strip, bar, src %}
+{% block content %}
+<h1>Welcome, {{ user.full_name }}</h1>
+{{ src('platform') }}
+{{ strip([('Modules enrolled', kpis.enrolled), ('Completed', kpis.completed), ('In progress', kpis.in_progress), ('Overall progress', kpis.overall ~ '%'), ('Badges', kpis.badges), ('Certificates', kpis.certificates)]) }}
+<h2>Your modules</h2>
+{% if enrolled %}<div class="tw"><table><thead><tr><th>Module</th><th>Progress</th><th>Status</th><th></th></tr></thead><tbody>
+{% for e in enrolled %}<tr><td><strong>{{ e.code }}</strong></td><td style="min-width:160px">{{ bar(e.progress.percent) }}<small>{{ e.progress.completed }} of {{ e.progress.total }} items</small></td>
+<td>{% if e.completed_at %}<span class="pill good">Completed</span>{% else %}<span class="pill">In progress</span>{% endif %}</td><td><a href="{{ url_for('student.course', code=e.code) }}">Open</a></td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="panel warn"><h3>You have not enrolled yet</h3><p>Browse the <a href="{{ url_for('student.courses') }}">course catalogue</a>, then see which sequences past learners completed in <a href="{{ url_for('student.discovery') }}">Learning Path Discovery</a>.</p></div>{% endif %}
+<h2>Recent activity</h2>
+{% if activity %}<ul>{% for a in activity %}<li>{{ a.text }} <small>({{ a.at|dt }})</small></li>{% endfor %}</ul>{% else %}<p class="empty-note">Nothing yet. Complete a lesson or submit an assignment and it will appear here.</p>{% endif %}
+{% endblock %}

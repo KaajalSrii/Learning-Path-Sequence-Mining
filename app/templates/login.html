@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block public %}<div class="wrap" style="max-width:520px;padding-top:2rem">
+<h1>Log in</h1>
+<form method="post" novalidate>{% from "_m.html" import csrf %}{{ csrf() }}<input type="hidden" name="next" value="{{ next }}">
+<label for="email">Email</label><input id="email" name="email" type="email" required value="{{ email }}" autocomplete="username">
+<label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password">
+<p><button class="btn">Log in</button></p></form>
+<p>New here? <a href="{{ url_for('public.register') }}">Create an account</a>.</p></div>{% endblock %}

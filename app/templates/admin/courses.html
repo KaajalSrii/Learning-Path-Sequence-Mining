@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}
+{% block content %}
+<h1>Modules</h1><p>The catalogue is the seven OULAD module codes. Deactivating a module hides it from students.</p>
+{% for c in rows %}<div class="panel"><h3>{{ c.code }} {% if not c.is_active %}<span class="pill bad">Inactive</span>{% endif %}</h3>
+<p class="muted">{{ c.n_enrol }} enrolment(s), {{ c.n_teachers }} teacher(s)</p>
+<form method="post">{{ csrf() }}<input type="hidden" name="course_id" value="{{ c.id }}"><label for="d{{ c.id }}">Description</label><textarea id="d{{ c.id }}" name="description" maxlength="1000">{{ c.description }}</textarea>
+<p><button class="btn sm" name="action" value="save">Save description</button> <button class="btn sm alt" name="action" value="toggle">{{ 'Deactivate' if c.is_active else 'Activate' }}</button></p></form></div>{% endfor %}
+{% endblock %}

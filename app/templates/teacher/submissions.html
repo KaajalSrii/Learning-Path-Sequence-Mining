@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}
+{% block content %}
+<h1>Submissions: {{ a.title }}</h1><p>Module {{ a.code }} &middot; maximum score {{ a.max_score }} &middot; <a href="{{ url_for('teacher.manage', code=a.code) }}">Back to module</a></p>
+{% for s in rows %}<div class="panel"><h3>{{ s.full_name }} <small>{{ s.submitted_at|dt }}</small></h3>
+<p>{{ s.text_answer or '(no written answer)' }}</p>{% if s.stored_name %}<p><a href="{{ url_for('account.submission_file', sid=s.id) }}">Download {{ s.original_name }}</a></p>{% endif %}
+<form method="post" action="{{ url_for('teacher.grade', sid=s.id) }}">{{ csrf() }}<div class="row"><div><label for="sc{{ s.id }}">Score</label><input id="sc{{ s.id }}" type="number" name="score" min="0" max="{{ a.max_score }}" value="{{ s.score if s.score is not none else '' }}" style="width:110px" required></div></div>
+<label for="fb{{ s.id }}">Feedback</label><textarea id="fb{{ s.id }}" name="feedback" maxlength="2000">{{ s.feedback or '' }}</textarea><p><button class="btn sm">Save grade</button> {% if s.score is not none %}<span class="pill good">Graded</span>{% endif %}</p></form></div>
+{% else %}<p class="empty-note">No submissions yet.</p>{% endfor %}
+{% endblock %}

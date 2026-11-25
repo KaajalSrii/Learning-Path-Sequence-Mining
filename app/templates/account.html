@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% from "_m.html" import csrf %}
+{% block content %}
+<h1>Account</h1>
+<div class="grid2">
+<div class="panel"><h3>Profile</h3>{% if user.avatar_file %}<img src="{{ url_for('account.avatar') }}" alt="Your profile picture" width="72" height="72" style="border-radius:50%;object-fit:cover">{% endif %}
+<p>{{ user.email }} &middot; {{ user.role|capitalize }}{% if user.is_demo %} &middot; <span class="pill gold">demonstration account</span>{% endif %}</p>
+{% if inst %}<p>Institution: <strong>{{ inst.name }}</strong></p>{% endif %}
+{% for m in memberships %}<p>Member of <strong>{{ m.name }}</strong></p>{% endfor %}
+<form method="post">{{ csrf() }}<input type="hidden" name="action" value="name"><label for="full_name">Full name</label><input id="full_name" name="full_name" value="{{ user.full_name }}" maxlength="100" required><p><button class="btn sm">Save name</button></p></form>
+<form method="post" action="{{ url_for('account.avatar_upload') }}" enctype="multipart/form-data">{{ csrf() }}<label for="avatar">Profile picture (png or jpg, up to 2 MB)</label><input id="avatar" type="file" name="avatar" accept=".png,.jpg,.jpeg"><p><button class="btn sm alt">Upload picture</button></p></form></div>
+<div class="panel"><h3>Change password</h3><form method="post">{{ csrf() }}<input type="hidden" name="action" value="password">
+<label for="current">Current password</label><input id="current" name="current" type="password" required autocomplete="current-password">
+<label for="new">New password</label><input id="new" name="new" type="password" required autocomplete="new-password">
+<label for="confirm">Confirm new password</label><input id="confirm" name="confirm" type="password" required autocomplete="new-password">
+<p><button class="btn sm">Change password</button></p></form></div></div>
+{% endblock %}

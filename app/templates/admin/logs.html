@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Activity log</h1>
+<form method="get" class="row"><label for="a" style="margin:0">Action</label><select id="a" name="action" style="width:220px"><option value="">All</option>{% for a in actions %}<option {{ 'selected' if a == action }}>{{ a }}</option>{% endfor %}</select><button class="btn sm">Filter</button></form>
+<div class="tw"><table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th><th>IP</th></tr></thead><tbody>{% for l in rows %}<tr><td>{{ l.created_at|dt }}</td><td>{{ l.email or '-' }}</td><td>{{ l.action }}</td><td>{{ l.detail }}</td><td>{{ l.ip }}</td></tr>{% else %}<tr><td colspan="5" class="empty-note">No entries.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

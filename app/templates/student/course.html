@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, bar, empty, src %}
+{% block content %}
+<h1>Module {{ c.code }}</h1><p>{{ c.description }}</p>
+{% if pop %}<p class="muted">Historical OULAD context: {{ pop.n_learners }} learners, popularity rank {{ pop.popularity_rank }}.</p>{% endif %}
+{% if not enrolled %}
+<div class="panel"><p>Enrol to see lessons, materials and assignments.</p><form method="post" action="{{ url_for('student.enrol', code=c.code) }}">{{ csrf() }}<button class="btn">Enrol in {{ c.code }}</button></form></div>
+{% else %}
+{{ src('platform') }}
+<p>Progress: {{ d.progress.percent }}% ({{ d.progress.completed }} of {{ d.progress.total }} items)</p>{{ bar(d.progress.percent) }}
+<h2>Lessons</h2>
+{% if not d.lessons %}<p class="empty-note">Your teacher has not added lessons to this module yet.</p>{% endif %}
+{% for l in d.lessons %}<div class="panel"><h3>{{ l.title }} {% if l.done %}<span class="pill good">Done</span>{% endif %}</h3><p>{{ l.content }}</p>
+{% for r in d.resources if r.lesson_id == l.id %}<p><a href="{{ url_for('account.resource_file', rid=r.id) }}">{{ r.title }}</a> <small>({{ r.kind }}, {{ (r.size_bytes/1024)|round(0)|int }} KB)</small></p>{% endfor %}
+{% if not l.done %}<form method="post" action="{{ url_for('student.complete_lesson', lid=l.id) }}">{{ csrf() }}<button class="btn sm">Mark lesson complete</button></form>{% endif %}</div>{% endfor %}
+{% set loose = d.resources|selectattr('lesson_id','none')|list %}{% if loose %}<h2>Module materials</h2><ul>{% for r in loose %}<li><a href="{{ url_for('account.resource_file', rid=r.id) }}">{{ r.title }}</a> <small>({{ r.kind }})</small></li>{% endfor %}</ul>{% endif %}
+<h2>Assignments</h2>
+{% if not d.assigns %}<p class="empty-note">No assignments have been set.</p>{% endif %}
+{% for a in d.assigns %}{% set dl = parse_deadline(a.deadline) %}{% set late = dl and d.now > dl %}<div class="panel"><h3>{{ a.title }}</h3><p>{{ a.description }}</p>
+<p><small>Deadline: {{ a.deadline|dt if a.deadline else 'none' }} &middot; Maximum score {{ a.max_score }}</small></p>
+{% if a.sub_id %}<p><span class="pill good">Submitted {{ a.submitted_at|dt }}</span>{% if a.score is not none %} Score <strong>{{ a.score }}/{{ a.max_score }}</strong>{% endif %}</p>{% if a.feedback %}<p><em>Feedback:</em> {{ a.feedback }}</p>{% endif %}{% endif %}
+{% if a.score is none and not late %}<form method="post" action="{{ url_for('student.submit', aid=a.id) }}" enctype="multipart/form-data">{{ csrf() }}
+<label for="t{{ a.id }}">Your answer</label><textarea id="t{{ a.id }}" name="text_answer" maxlength="5000">{{ a.text_answer or '' }}</textarea>
+<label for="f{{ a.id }}">Attach a file (optional)</label><input id="f{{ a.id }}" type="file" name="file"><p><button class="btn sm">{{ 'Resubmit' if a.sub_id else 'Submit' }}</button></p></form>
+{% elif late and not a.sub_id %}<p><span class="pill bad">Deadline passed</span></p>{% endif %}</div>{% endfor %}
+{% endif %}
+{% endblock %}

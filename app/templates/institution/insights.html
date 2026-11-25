@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "partials/_research.html" import unavailable, level_switch, ranked_table, insufficient, metric_guide, limits, popularity, clusters %}
+{% block content %}
+<h1>Learning Path Insights</h1>
+<p>Evidence for curriculum planning: which module orders past learners completed, which were followed by withdrawal, and how popular each module is. Findings are associations in historical data.</p>
+{% if not r.available %}{{ unavailable() }}{% else %}
+{{ level_switch(r) }}
+{% if offered %}<div class="panel platform"><span class="src platform">Your offered modules</span><p>{{ offered|join(', ') }}. Sequences that involve your modules are worth reviewing first.</p></div>{% endif %}
+<h2>Successful sequences</h2><div class="panel research">{{ ranked_table(r.ranked) }}{{ insufficient(r.insufficient, r.min_support) }}{{ metric_guide(r) }}</div>
+<div class="grid2"><div class="panel research">{{ r.charts.flow }}</div><div class="panel research">{{ r.charts.lift }}</div></div>
+<h2>Withdrawal trends</h2><div class="panel research">{{ ranked_table(r.withdrawal, withdrawal=true) }}{{ r.charts.withdrawal }}</div>
+<h2>Popular modules</h2><div class="panel research">{{ popularity(r) }}</div>
+<h2>Learner-cluster summaries</h2><div class="panel research">{{ clusters(r) }}</div>
+<p><a class="btn alt" href="{{ url_for('institution.report_sequences', level=r.level) }}">Download ranked sequences (CSV)</a></p>
+{{ limits(r) }}
+{% endif %}
+{% endblock %}

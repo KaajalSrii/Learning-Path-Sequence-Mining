@@ -1,0 +1,7 @@
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}
+{% macro flashes() %}{% with msgs = get_flashed_messages(with_categories=true) %}{% for c, m in msgs %}<div class="flash {{ c }}" role="status">{{ m }}</div>{% endfor %}{% endwith %}{% endmacro %}
+{% macro strip(items) %}<div class="strip">{% for label, value in items %}<div><b>{{ value }}</b><span>{{ label }}</span></div>{% endfor %}</div>{% endmacro %}
+{% macro bar(p) %}<div class="bar" role="progressbar" aria-valuenow="{{ p }}" aria-valuemin="0" aria-valuemax="100"><i style="width:{{ p }}%"></i></div>{% endmacro %}
+{% macro post(action, label, cls='btn sm', confirm=None) %}<form class="inline" method="post" action="{{ action }}" {% if confirm %}data-confirm="{{ confirm }}"{% endif %}>{{ csrf() }}<button class="{{ cls }}">{{ label }}</button></form>{% endmacro %}
+{% macro empty(title, text) %}<div class="panel warn"><h3>{{ title }}</h3><p>{{ text }}</p></div>{% endmacro %}
+{% macro src(kind) %}{% if kind == 'research' %}<span class="src research">Historical OULAD research</span>{% else %}<span class="src platform">This platform's own activity</span>{% endif %}{% endmacro %}

@@ -1,0 +1,122 @@
+{
+  "engine_version": "1.0.0",
+  "dataset": {
+    "name": "Open University Learning Analytics Dataset (OULAD)",
+    "enrolment_records": 32593,
+    "unique_learners": 28785,
+    "modules": 7,
+    "presentation_start_periods": 4,
+    "quarantined_learners": 0
+  },
+  "primary_level": 3,
+  "levels": {
+    "L2": {
+      "n_eligible_learners": 643,
+      "n_instances": 650,
+      "n_excluded_unknown_outcome_pairs": 0,
+      "n_frequent_pairs": 5,
+      "n_frequent_length3_plus": 0,
+      "min_support_count": 10,
+      "top_ranked_pattern": "DDD -> CCC",
+      "baseline": {
+        "p_completed": 0.40923076923076923,
+        "p_withdrawn": 0.43538461538461537,
+        "p_failed": 0.15538461538461537,
+        "prefix_completed": {
+          "n": 529,
+          "p_completed": 0.46502835538752363,
+          "p_withdrawn": 0.40264650283553877,
+          "p_failed": 0.1323251417769376
+        },
+        "counts": {
+          "completed": 266,
+          "withdrawn": 283,
+          "failed": 101
+        }
+      }
+    },
+    "L3": {
+      "n_eligible_learners": 368,
+      "n_instances": 374,
+      "n_excluded_unknown_outcome_pairs": 0,
+      "n_frequent_pairs": 5,
+      "n_frequent_length3_plus": 0,
+      "min_support_count": 10,
+      "top_ranked_pattern": "DDD -> CCC",
+      "baseline": {
+        "p_completed": 0.37967914438502676,
+        "p_withdrawn": 0.4304812834224599,
+        "p_failed": 0.18983957219251338,
+        "prefix_completed": {
+          "n": 273,
+          "p_completed": 0.45787545787545786,
+          "p_withdrawn": 0.38095238095238093,
+          "p_failed": 0.16117216117216118
+        },
+        "counts": {
+          "completed": 142,
+          "withdrawn": 161,
+          "failed": 71
+        }
+      }
+    }
+  },
+  "popularity_top": [
+    {
+      "code_module": "BBB",
+      "n_learners": 7692
+    },
+    {
+      "code_module": "FFF",
+      "n_learners": 7397
+    },
+    {
+      "code_module": "DDD",
+      "n_learners": 5848
+    }
+  ],
+  "clustering": {
+    "chosen_k": 3,
+    "stability_ari": 0.9994966178609307,
+    "note": "",
+    "feature_report": {
+      "learners_total": 28785,
+      "learners_without_known_outcome_excluded": 0,
+      "missing_values_imputed_with_median": {
+        "mean_registration_lead_days": 30,
+        "mean_assessment_score": 5434
+      },
+      "constant_features_dropped": [],
+      "features_used": [
+        "n_enrolments",
+        "n_distinct_modules",
+        "max_prev_attempts",
+        "mean_registration_lead_days",
+        "mean_studied_credits",
+        "completion_rate",
+        "withdrawal_rate",
+        "n_assessments_submitted",
+        "mean_assessment_score",
+        "has_assessment_score"
+      ],
+      "learners_clustered": 28785
+    },
+    "silhouette": 0.3322389775220222,
+    "davies_bouldin": 1.3119668627640373,
+    "calinski_harabasz": 8887.413317396482,
+    "wcss": 177952.5269614692
+  },
+  "limitations": [
+    "OULAD publishes only presentation codes (B = February, J = October), not exact calendar dates; learner registration order across different presentations cannot be reconstructed.",
+    "Completion dates are not recorded for Pass/Fail/Distinction. Levels L2/L3 are conservative inferences from the scheduled presentation length and month-level start facts (335 days per two half-year steps, 90 per single step).",
+    "L3 means 'registered for the later module after the earlier module's scheduled end or formal withdrawal date'; it does not show that the earlier result was known at registration.",
+    "With four presentation start periods, no chain in which every step is L2+ can exceed two modules, so the mined sequences are ordered module pairs.",
+    "Only seven anonymised modules exist; module codes carry no course names.",
+    "Only learners who enrolled in a later module can appear in a sequence (survivorship); learners whose earlier attempts predate the data window are left-censored.",
+    "A step's outcome is the FIRST-attempt outcome; repeated attempts never create extra steps.",
+    "Fail is not Withdrawn; missing outcomes are unknown, never dropout.",
+    "All results are associations in historical data, not causal effects.",
+    "Platform activity (new enrolments, uploads, certificates) never feeds these results."
+  ],
+  "causality_statement": "All findings are associations in historical data, not causal effects."
+}

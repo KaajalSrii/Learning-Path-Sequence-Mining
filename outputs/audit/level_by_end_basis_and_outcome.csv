@@ -1,0 +1,7 @@
+level,from_end_basis,from_outcome,module_pairs,learners
+2,formal_withdrawal_date,withdrawn,6,6
+2,scheduled_end,completed,256,256
+2,scheduled_end,failed,14,14
+3,formal_withdrawal_date,withdrawn,66,62
+3,scheduled_end,completed,273,272
+3,scheduled_end,failed,35,34

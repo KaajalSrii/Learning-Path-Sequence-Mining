@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% from "_m.html" import empty %}
+{% from "partials/_research.html" import unavailable, level_switch, ranked_table, insufficient, metric_guide, limits, popularity %}
+{% block content %}
+<h1>Learning Path Discovery</h1>
+<p>Sequences of modules that past OULAD learners followed, with how often they finished. Module codes are anonymised.</p>
+{% if not r.available %}{{ unavailable() }}{% else %}
+{{ level_switch(r) }}
+<h2>Your next module</h2>
+<div class="panel research"><span class="src research">Historical OULAD research</span>
+{% if completed %}<p>Based on modules you completed on this platform: <strong>{{ completed|join(', ') }}</strong>.</p>{% endif %}
+{% if rec.status == 'ok' %}
+  {% for x in rec.recommendations %}<div class="panel"><h3>Consider {{ x.module }}</h3>
+  <p>{{ x.explanation }}</p>
+  <p><span class="pill">Based on {{ x.based_on }}</span> <span class="pill">{{ x.learners_completed_prefix }} past learners</span> <span class="pill good">Confidence {{ (x.confidence*100)|round|int }}%</span> <span class="pill good">Lift {{ '%.2f'|format(x.lift) }}</span> <span class="pill gold">Withdrawal {{ (x.withdrawal_rate*100)|round|int }}%</span></p></div>{% endfor %}
+{% else %}
+  <div class="panel warn"><h3>{{ 'Not enough evidence for a recommendation' if rec.status != 'no_history' else 'No personal history yet' }}</h3><p>{{ rec.message }}</p></div>
+  {% if rec.fallback %}<div class="panel"><span class="pill">Popularity baseline, not a sequence recommendation</span>
+  <p>For reference only, the most popular modules you have not started: {% for f in rec.fallback %}<strong>{{ f.module }}</strong> (rank {{ f.popularity_rank }}, {{ f.learners }} learners){{ ', ' if not loop.last }}{% endfor %}. Popularity shows what many learners chose, not what helped them finish.</p></div>{% endif %}
+{% endif %}</div>
+<h2>Ranked sequences associated with completion</h2>
+{% if not completed %}<p class="muted">These general pathways are the same for every learner; they are not personalised.</p>{% endif %}
+{{ ranked_table(r.ranked, plain=true) }}{{ insufficient(r.insufficient, r.min_support) }}{{ metric_guide(r) }}
+<h2>Pathways</h2><div class="panel research">{{ r.charts.flow }}</div>
+<div class="grid2"><div class="panel research">{{ r.charts.lift }}</div><div class="panel research">{{ r.charts.support_conf }}</div></div>
+<h2>Compared with popularity</h2><div class="panel research">{{ popularity(r) }}</div>
+{{ limits(r) }}
+{% endif %}
+{% endblock %}

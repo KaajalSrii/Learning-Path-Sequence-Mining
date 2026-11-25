@@ -1,0 +1,5 @@
+method,n_test_instances,n_with_recommendation,coverage,hit_at_1,hit_at_3,note
+popularity,650,650,1.0,0.06769230769230769,0.7815384615384615,mandatory baseline: most popular modules (excluding the earlier module)
+sequence_by_support,650,643,0.9892307692307692,0.9,0.92,most frequent historical successor of the earlier module
+sequence_by_completion_score,650,643,0.9892307692307692,0.8507692307692307,0.92,successor ranked by conservative completion lift
+popularity_on_covered,643,643,1.0,0.06687402799377916,0.7807153965785381,"popularity, restricted to instances the sequence method covers"

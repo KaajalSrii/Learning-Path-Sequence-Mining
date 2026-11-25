@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "partials/_research.html" import limits %}
+{% block public %}
+<section class="hero"><div class="wrap">
+  <h1>Learn in the order that has led others to finish</h1>
+  <p>Training platforms list courses in catalogue order. This platform mines the course sequences that past learners actually completed, and shows the evidence behind every suggestion.</p>
+  <p><a class="btn gold" href="{{ url_for('public.register') }}">Create an account</a> <a class="btn alt" href="{{ url_for('public.login') }}">Log in</a></p>
+  <div class="ribbon">
+  {% if r.available and r.ranked %}
+    {{ r.charts.flow }}
+    <p class="muted">Real result from the Open University Learning Analytics Dataset, chronology level L{{ r.level }}. Ribbon width is the number of historical learners; teal means completion at or above average. An association, not a guarantee.</p>
+  {% else %}
+    <p class="empty-note">Pathway diagrams appear here after the research engine has produced results from the OULAD dataset.</p>
+  {% endif %}
+  </div>
+</div></section>
+<div class="wrap">
+  <div class="feat">
+    <div><h3>Sequences, not popularity</h3><p>Popular courses are not always the ones learners finish. We rank module sequences by completion, support and lift, and compare them with the popularity baseline.</p></div>
+    <div><h3>Evidence you can read</h3><p>Every suggestion shows how many past learners it rests on. If the evidence is too thin, the platform says so instead of guessing.</p></div>
+    <div><h3>Four roles, one source of truth</h3><p>Students, teachers, institutions and administrators see the same validated research from their own perspective.</p></div>
+  </div>
+  <h2>The module catalogue</h2>
+  <p>The catalogue contains the seven anonymised OULAD modules. The dataset publishes codes only, so no course names are invented.</p>
+  <p>{% for c in courses %}<span class="pill">{{ c.code }}</span> {% endfor %}</p>
+  {% if r.available %}{{ limits(r) }}{% endif %}
+</div>
+{% endblock %}

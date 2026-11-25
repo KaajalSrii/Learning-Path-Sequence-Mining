@@ -1,0 +1,15 @@
+# Tested with: Python 3.12, pandas 3.0, numpy 2.5, scipy 1.18, scikit-learn 1.9, matplotlib 3.11,
+# Flask 3.1, requests 2.34, reportlab 5.0, python-docx 1.2, python-pptx 1.0 (see README "Verification").
+pandas>=2.0
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
+matplotlib>=3.8
+Flask>=3.0
+requests>=2.31
+reportlab>=4.0
+python-docx>=1.1
+python-pptx>=1.0
+pytest>=8.0
+google-genai>=2.0.0
+gunicorn>=22.0; platform_system != "Windows"

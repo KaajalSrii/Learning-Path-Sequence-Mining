@@ -1,0 +1,24 @@
+# NOTE: not run in the development sandbox. Usage:
+#   1) copy .env.example to .env and set LPS_SECRET_KEY
+#   2) docker compose run --rm research     (needs data/raw/oulad/*.csv; writes outputs/research)
+#   3) docker compose up --build web        then open http://localhost:8000
+#   4) docker compose run --rm web python manage.py create-admin --email you@example.com
+services:
+  web:
+    build: .
+    env_file: .env
+    environment:
+      LPS_ENV: production
+    ports: ["8000:8000"]
+    volumes:
+      - lps_data:/data
+      - ./outputs/research:/app/outputs/research:ro
+  research:
+    build: .
+    profiles: ["tools"]
+    command: ["python", "-m", "research_engine.run_research", "--data-dir", "data/raw/oulad"]
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+volumes:
+  lps_data:

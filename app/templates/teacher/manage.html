@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, bar, src %}
+{% block content %}
+<h1>Module {{ c.code }}</h1>{{ src('platform') }}
+<h2>Students and progress</h2>
+{% if students %}<div class="tw"><table><thead><tr><th>Student</th><th>Email</th><th>Enrolled</th><th>Progress</th><th>Status</th></tr></thead><tbody>
+{% for s in students %}<tr><td>{{ s.full_name }}</td><td>{{ s.email }}</td><td>{{ s.enrolled_at|dt }}</td><td style="min-width:140px">{{ bar(s.progress.percent) }}{{ s.progress.percent }}%</td>
+<td>{% if s.completed_at %}<span class="pill good">Completed</span>{% elif s.needs_support %}<span class="pill bad">May need support</span>{% else %}<span class="pill">In progress</span>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+<p class="muted">"May need support" means under 25% progress after at least 7 days.</p>{% else %}<p class="empty-note">No students are enrolled yet.</p>{% endif %}
+<h2>Lessons</h2>
+{% for l in lessons %}<div class="panel"><form method="post" action="{{ url_for('teacher.edit_lesson', lid=l.id) }}">{{ csrf() }}
+<label for="lt{{ l.id }}">Title</label><input id="lt{{ l.id }}" name="title" value="{{ l.title }}" maxlength="150" {{ 'disabled' if l.created_by != uid }}>
+<label for="lc{{ l.id }}">Content</label><textarea id="lc{{ l.id }}" name="content" {{ 'disabled' if l.created_by != uid }}>{{ l.content }}</textarea>
+{% if l.created_by == uid %}<p><button class="btn sm">Save</button></p></form>
+<form class="inline" method="post" action="{{ url_for('teacher.delete_lesson', lid=l.id) }}" data-confirm="Delete this lesson?">{{ csrf() }}<button class="btn sm warn">Delete</button></form>{% else %}</form><p class="muted">Created by another teacher.</p>{% endif %}</div>
+{% else %}<p class="empty-note">No lessons yet.</p>{% endfor %}
+<details open><summary>Add a lesson</summary><form method="post" action="{{ url_for('teacher.add_lesson', code=c.code) }}">{{ csrf() }}<label for="nl">Title</label><input id="nl" name="title" maxlength="150" required><label for="nc">Content</label><textarea id="nc" name="content"></textarea><p><button class="btn sm">Add lesson</button></p></form></details>
+<h2>Videos and materials</h2>
+{% if res %}<ul>{% for r in res %}<li>{{ r.title }} <small>({{ r.kind }}, {{ r.original_name }})</small> {% if r.uploaded_by == uid %}<form class="inline" method="post" action="{{ url_for('teacher.delete_resource', rid=r.id) }}" data-confirm="Delete this file?">{{ csrf() }}<button class="btn sm warn">Delete</button></form>{% endif %}</li>{% endfor %}</ul>{% else %}<p class="empty-note">No files uploaded yet.</p>{% endif %}
+<details><summary>Upload a video or material</summary><form method="post" action="{{ url_for('teacher.add_resource', code=c.code) }}" enctype="multipart/form-data">{{ csrf() }}
+<label for="rt">Title</label><input id="rt" name="title" maxlength="150" required>
+<label for="rk">Type</label><select id="rk" name="kind"><option value="video">Video (mp4, webm, up to 100 MB)</option><option value="material">Material (pdf, pptx, docx, zip, txt, csv, png, jpg, up to 20 MB)</option></select>
+<label for="rl">Attach to lesson (optional)</label><select id="rl" name="lesson_id"><option value="">Whole module</option>{% for l in lessons %}<option value="{{ l.id }}">{{ l.title }}</option>{% endfor %}</select>
+<label for="rf">File</label><input id="rf" type="file" name="file" required><p><button class="btn sm">Upload</button></p></form></details>
+<h2>Assignments</h2>
+{% for a in assigns %}<div class="panel"><form method="post" action="{{ url_for('teacher.edit_assignment', aid=a.id) }}">{{ csrf() }}
+<label for="at{{ a.id }}">Title</label><input id="at{{ a.id }}" name="title" value="{{ a.title }}" maxlength="150" {{ 'disabled' if a.created_by != uid }}>
+<label for="ad{{ a.id }}">Description</label><textarea id="ad{{ a.id }}" name="description" {{ 'disabled' if a.created_by != uid }}>{{ a.description }}</textarea>
+<label for="ae{{ a.id }}">Deadline</label><input id="ae{{ a.id }}" type="datetime-local" name="deadline" value="{{ a.deadline or '' }}" {{ 'disabled' if a.created_by != uid }}>
+{% if a.created_by == uid %}<p><button class="btn sm">Save</button></p></form><form class="inline" method="post" action="{{ url_for('teacher.delete_assignment', aid=a.id) }}" data-confirm="Delete this assignment and its submissions?">{{ csrf() }}<button class="btn sm warn">Delete</button></form>{% else %}</form>{% endif %}
+<a href="{{ url_for('teacher.submissions', aid=a.id) }}">{{ a.n_sub }} submission(s), {{ a.n_pending }} to grade</a></div>
+{% else %}<p class="empty-note">No assignments yet.</p>{% endfor %}
+<details><summary>Create an assignment</summary><form method="post" action="{{ url_for('teacher.add_assignment', code=c.code) }}">{{ csrf() }}
+<label for="na">Title</label><input id="na" name="title" maxlength="150" required><label for="nd">Description</label><textarea id="nd" name="description"></textarea>
+<label for="ne">Deadline (optional)</label><input id="ne" type="datetime-local" name="deadline"><label for="nm">Maximum score</label><input id="nm" type="number" name="max_score" value="100" min="1" max="1000"><p><button class="btn sm">Create assignment</button></p></form></details>
+{% endblock %}

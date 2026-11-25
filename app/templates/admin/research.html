@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% from "partials/_research.html" import unavailable, level_switch, ranked_table, insufficient, metric_guide, limits,
+popularity, clusters %}
+{% block content %}
+<h1>Research Engine Analytics</h1>
+{% if not r.available %}{{ unavailable(true) }}<p>Expected folder: <code>{{ directory }}</code></p>{% else %}
+<div class="panel research"><span class="src research">Run provenance</span>
+    <p>Engine version {{ manifest.engine_version }} &middot; generated {{ manifest.generated_utc }} &middot; Python {{
+        manifest.python }}, pandas {{ manifest.pandas }}</p>
+    <p>Minimum support {{ manifest.config.min_support_count }} learners &middot; primary level L{{
+        manifest.config.primary_level }} &middot; chronology assumptions {{ manifest.config.two_step_days }} / {{
+        manifest.config.one_step_days }} days</p>
+    {% set rec = manifest.reconciliation_with_audit %}<p>Phase 1 audit reconciliation: {% if not rec.audit_summary_found
+        %}<span class="pill gold">audit summary not found</span>{% elif rec.all_match %}<span class="pill good">all
+            checks match</span>{% else %}<span class="pill bad">mismatch, see manifest.json</span>{% endif %}</p>
+    <details>
+        <summary>Input file checksums (SHA-256)</summary>
+        <ul>{% for n, h in manifest.inputs_sha256.items() %}<li>{{ n }}: <code>{{ h }}</code></li>{% endfor %}</ul>
+    </details>
+</div>
+{{ level_switch(r) }}
+<div class="strip">
+    <div><b>{{ r.summary.dataset.enrolment_records }}</b><span>enrolment records</span></div>
+    <div><b>{{ r.summary.dataset.unique_learners }}</b><span>unique learners</span></div>
+    <div><b>{{ r.summary.dataset.quarantined_learners }}</b><span>quarantined (conflicting records)</span></div>
+    <div><b>{{ r.level_summary.n_eligible_learners }}</b><span>eligible learners at L{{ r.level }}</span></div>
+    <div><b>{{ r.level_summary.n_frequent_pairs }}</b><span>frequent pairs</span></div>
+</div>
+<h2>Preprocessing </h2>
+<div class="panel research">
+    <ul>{% for t in prep.treatments %}<li>{{ t }}</li>{% endfor %}</ul>
+    <p>Withdrawn records without an unregistration date: <strong>{{ prep.withdrawn_without_unregistration_date
+            }}</strong> ({{ prep.withdrawn_without_date_treatment }}).</p>
+    <p>Fail records with an unregistration date: <strong>{{ prep.fail_with_unregistration_date }}</strong> ({{
+        prep.fail_with_date_treatment }}).</p>
+</div>
+<h2>Sequences </h2>
+<div class="panel research">{{ ranked_table(r.ranked) }}{{ insufficient(r.insufficient, r.min_support) }}{{
+    metric_guide(r) }}</div>
+<h2>Next-module evaluation against the popularity baseline</h2>
+<div class="panel research">
+    <p class="muted">Learner-level cross-validation. Hit@k = the module actually taken next is in the top k. This
+        measures agreement with history, not completion benefit.</p>
+    <div class="tw">
+        <table>
+            <thead>
+                <tr>
+                    <th>Method</th>
+                    <th class="n">Test instances</th>
+                    <th class="n">Coverage</th>
+                    <th class="n">Hit@1</th>
+                    <th class="n">Hit@3</th>
+                    <th>Note</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in r.evaluation %}<tr>
+                    <td>{{ e.method }}</td>
+                    <td class="n">{{ e.n_test_instances }}</td>
+                    <td class="n">{{ '%.0f'|format(e.coverage*100) ~ '%' if e.coverage is not none else 'n/a' }}</td>
+                    <td class="n">{{ '%.0f'|format(e.hit_at_1*100) ~ '%' if e.hit_at_1 is not none else 'n/a' }}</td>
+                    <td class="n">{{ '%.0f'|format(e.hit_at_3*100) ~ '%' if e.hit_at_3 is not none else 'n/a' }}</td>
+                    <td>{{ e.note }}</td>
+                </tr>{% endfor %}</tbody>
+        </table>
+    </div>
+</div>
+<h2>Popularity baseline</h2>
+<div class="panel research">{{ popularity(r) }}</div>
+<h2>Clustering and validity </h2>
+<div class="panel research">{{ clusters(r) }}
+    {% if r.validity %}<div class="grid2">
+        <div>{{ r.charts.silhouette }}</div>
+        <div>{{ r.charts.dbi }}</div>
+        <div>{{ r.charts.wcss }}</div>
+    </div>
+    <div class="tw">
+        <table>
+            <thead>
+                <tr>
+                    <th class="n">k</th>
+                    <th class="n">WCSS</th>
+                    <th class="n">Silhouette</th>
+                    <th class="n">Davies-Bouldin</th>
+                    <th class="n">Calinski-Harabasz</th>
+                    <th>Chosen</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in r.validity %}<tr>
+                    <td class="n">{{ v.k|int }}</td>
+                    <td class="n">{{ '%.0f'|format(v.wcss) }}</td>
+                    <td class="n">{{ '%.3f'|format(v.silhouette) }}</td>
+                    <td class="n">{{ '%.3f'|format(v.davies_bouldin) }}</td>
+                    <td class="n">{{ '%.0f'|format(v.calinski_harabasz) }}</td>
+                    <td>{{ 'yes' if v.chosen else '' }}</td>
+                </tr>{% endfor %}</tbody>
+        </table>
+    </div>
+    <p>Cluster stability (mean Adjusted Rand Index across seeds): {{ '%.3f'|format(r.summary.clustering.stability_ari)
+        if r.summary.clustering.stability_ari is not none else 'n/a' }}</p>{% endif %}
+</div>
+<h2>Concurrent co-enrolment rules</h2>
+<div class="panel research">
+    <p class="muted">Association mining over modules studied in the same presentation. These are not sequences.</p>
+    {% if r.association %}<div class="tw">
+        <table>
+            <thead>
+                <tr>
+                    <th>Rule</th>
+                    <th class="n">Baskets</th>
+                    <th class="n">Confidence</th>
+                    <th class="n">Lift</th>
+                </tr>
+            </thead>
+            <tbody>{% for a in r.association %}<tr>
+                    <td>{{ a.antecedent }} with {{ a.consequent }}</td>
+                    <td class="n">{{ a.pair_baskets }}</td>
+                    <td class="n">{{ '%.0f'|format(a.confidence*100) }}%</td>
+                    <td class="n">{{ '%.2f'|format(a.lift) }}</td>
+                </tr>{% endfor %}</tbody>
+        </table>
+    </div>{% else %}<p class="empty-note">No concurrent pair meets the minimum support.</p>{% endif %}
+</div>
+<h2>Output files</h2>
+<div class="tw">
+    <table>
+        <thead>
+            <tr>
+                <th>File</th>
+                <th class="n">Size (KB)</th>
+                <th class="n">Rows</th>
+            </tr>
+        </thead>
+        <tbody>{% for f in listing %}<tr>
+                <td>{{ f.name }}</td>
+                <td class="n">{{ f.size_kb }}</td>
+                <td class="n">{{ f.rows if f.rows is not none else '' }}</td>
+            </tr>{% endfor %}</tbody>
+    </table>
+</div>
+{{ limits(r) }}
+{% endif %}
+{% endblock %}

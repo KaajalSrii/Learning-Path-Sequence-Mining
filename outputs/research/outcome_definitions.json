@@ -1,0 +1,6 @@
+{
+  "completed": "final_result in {Pass, Distinction}",
+  "withdrawn": "final_result == Withdrawn (explicit withdrawal)",
+  "failed": "final_result == Fail (NOT treated as withdrawal)",
+  "unknown": "missing or unrecognised final_result (NEVER treated as dropout or completion)"
+}

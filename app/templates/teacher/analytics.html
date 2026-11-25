@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% from "_m.html" import src %}
+{% from "partials/_research.html" import unavailable, level_switch, ranked_table, insufficient, metric_guide, limits, popularity, clusters %}
+{% block content %}
+<h1>Sequence Analytics</h1>
+<p>Validated research results on module sequences, completion and withdrawal. They come from the historical OULAD dataset and are separate from the activity of your own students.</p>
+{% if not r.available %}{{ unavailable() }}{% else %}
+{{ level_switch(r) }}
+<div class="strip"><div><b>{{ r.level_summary.n_eligible_learners }}</b><span>eligible historical learners</span></div><div><b>{{ r.level_summary.n_frequent_pairs }}</b><span>module pairs with enough learners</span></div><div><b>{{ r.min_support }}</b><span>minimum learners per sequence</span></div><div><b>{{ r.summary.dataset.unique_learners }}</b><span>learners in OULAD</span></div></div>
+<h2>Highest completion-lift sequences</h2><div class="panel research">{{ ranked_table(r.ranked) }}{{ insufficient(r.insufficient, r.min_support) }}{{ metric_guide(r) }}</div>
+<div class="grid2"><div class="panel research">{{ r.charts.support_conf }}</div><div class="panel research">{{ r.charts.lift }}</div></div>
+<h2>Sequences associated with withdrawal</h2><div class="panel research"><p class="muted">Ranked by the conservative withdrawal rate compared with the average. Failing is not counted as withdrawal.</p>{{ ranked_table(r.withdrawal, withdrawal=true) }}{{ r.charts.withdrawal }}</div>
+<h2>Pathways</h2><div class="panel research">{{ r.charts.flow }}</div>
+<h2>Popularity baseline</h2><div class="panel research">{{ popularity(r) }}</div>
+<h2>Learner clusters</h2><div class="panel research">{{ clusters(r) }}</div>
+<h2>Your modules on this platform</h2><div class="panel platform">{{ src('platform') }}
+{% if mine %}<ul>{% for m in mine %}<li>{{ m.code }}: {{ m.n }} platform enrolment(s)</li>{% endfor %}</ul>{% else %}<p class="empty-note">You manage no modules yet.</p>{% endif %}</div>
+{{ limits(r) }}
+{% endif %}
+{% endblock %}

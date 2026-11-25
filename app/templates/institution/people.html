@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% from "_m.html" import csrf, post %}
+{% block content %}
+<h1>Teachers and students</h1>
+<form method="post" action="{{ url_for('institution.add_member') }}" class="row">{{ csrf() }}<label for="em" style="margin:0">Add by email</label><input id="em" name="email" type="email" required style="max-width:280px"><button class="btn sm">Add</button></form>
+<p class="muted">The person must already have an active student or teacher account.</p>
+{% if rows %}<div class="tw"><table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th class="n">Enrolments</th><th class="n">Completed</th><th></th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.full_name }}</td><td>{{ r.email }}</td><td>{{ r.member_role }}</td><td class="n">{{ r.enrolments if r.member_role == 'student' else '' }}</td><td class="n">{{ r.completed if r.member_role == 'student' else '' }}</td><td>{{ post(url_for('institution.remove_member', uid=r.id), 'Remove', 'btn sm alt', 'Remove this member?') }}</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<p class="empty-note">No members yet. Add teachers and students by email.</p>{% endif %}
+{% endblock %}

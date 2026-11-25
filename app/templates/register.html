@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block public %}<div class="wrap" style="max-width:560px;padding-top:2rem">
+<h1>Create your account</h1>
+<form method="post" novalidate>{% from "_m.html" import csrf %}{{ csrf() }}
+<label for="full_name">Full name</label><input id="full_name" name="full_name" required maxlength="100" value="{{ form.get('full_name','') }}">
+<label for="email">Email</label><input id="email" name="email" type="email" required value="{{ form.get('email','') }}" autocomplete="username">
+<label for="role">I am joining as</label>
+<select id="role" name="role">{% for v, l in [('student','a student'),('teacher','a teacher'),('institution','an educational institution')] %}<option value="{{ v }}" {{ 'selected' if form.get('role')==v }}>{{ l }}</option>{% endfor %}</select>
+<label for="organisation">Institution name (institutions only)</label><input id="organisation" name="organisation" maxlength="150" value="{{ form.get('organisation','') }}">
+<label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="new-password"><small>At least 8 characters with a letter and a digit.</small>
+<label for="confirm">Confirm password</label><input id="confirm" name="confirm" type="password" required autocomplete="new-password">
+<p><button class="btn">Create account</button></p></form>
+<p>Already registered? <a href="{{ url_for('public.login') }}">Log in</a>. Administrator accounts are created by the system owner.</p></div>{% endblock %}

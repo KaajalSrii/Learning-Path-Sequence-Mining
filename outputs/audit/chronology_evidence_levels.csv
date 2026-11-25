@@ -1,0 +1,5 @@
+evidence_level,module_pairs
+L0 concurrent,1027
+"L1 ordered, not separated",842
+L3 registered after prior end,374
+L2 strict (scheduled end before next start),276
