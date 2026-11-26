@@ -1,5 +1,20 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>System</h1><p>Non-secret configuration. Secrets are read from environment variables and never displayed.</p>
+<h1>System</h1>
+<p>Non-secret configuration. Secrets are read from environment variables and never displayed.</p>
 <div class="tw"><table><tbody>{% for k, v in info.items() %}<tr><th>{{ k }}</th><td>{{ v }}</td></tr>{% endfor %}</tbody></table></div>
+
+<h2>Data Exports</h2>
+{% if listing %}
+<div class="tw"><table>
+  <thead><tr><th>File</th><th class="n">Size (KB)</th><th class="n">Rows</th></tr></thead>
+  <tbody>{% for f in listing %}<tr>
+    <td>{{ f.name }}</td>
+    <td class="n">{{ f.size_kb }}</td>
+    <td class="n">{{ f.rows if f.rows is not none else '' }}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}
+<p class="empty-note">No research output files are available yet.</p>
+{% endif %}
 {% endblock %}
