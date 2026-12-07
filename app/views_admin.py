@@ -22,8 +22,19 @@ def home():
     roles = query("SELECT role, COUNT(*) n FROM users GROUP BY role ORDER BY role")
     logs = query("SELECT l.*, u.email FROM audit_logs l LEFT JOIN users u ON u.id = l.user_id ORDER BY l.id DESC LIMIT 8")
     store = current_app.extensions["research"]
+    research_kpis = None
+    if store.available():
+        ctx = research_view.build(store, None)
+        if ctx.get("available"):
+            research_kpis = {
+                "enrolment_records": ctx["summary"]["dataset"].get("enrolment_records", "—"),
+                "unique_learners": ctx["summary"]["dataset"].get("unique_learners", "—"),
+                "quarantined_learners": ctx["summary"]["dataset"].get("quarantined_learners", "—"),
+                "n_eligible_learners": ctx.get("level_summary", {}).get("n_eligible_learners", "—"),
+                "n_frequent_pairs": ctx.get("level_summary", {}).get("n_frequent_pairs", "—"),
+            }
     return render_template("admin/home.html", k=k, roles=roles, logs=logs, research_ok=store.available(),
-                           generated=store.manifest().get("generated_utc"))
+                           generated=store.manifest().get("generated_utc"), research_kpis=research_kpis)
 
 
 @bp.get("/users")
@@ -97,8 +108,7 @@ def courses():
 def research():
     store = current_app.extensions["research"]
     ctx = research_view.build(store, request.args.get("level"))
-    return render_template("admin/research.html", r=ctx, manifest=store.manifest(), prep=store.preprocessing(),
-                           listing=store.output_listing(), directory=str(store.dir))
+    return render_template("admin/research.html", r=ctx, manifest=store.manifest(), prep=store.preprocessing())
 
 
 @bp.get("/logs")
@@ -118,8 +128,12 @@ def logs():
 @admin_only
 def system():
     cfg = current_app.config
-    info = {"Environment": cfg["ENV"], "Database": cfg["DATABASE"], "Upload folder": cfg["UPLOAD_DIR"],
-            "Research outputs folder": cfg["RESEARCH_DIR"], "Maximum upload (MB)": cfg["MAX_CONTENT_LENGTH"] // (1024 * 1024),
-            "Secure cookies": cfg["SESSION_COOKIE_SECURE"], "Chatbot mode": "Gemini live" if cfg["GEMINI_API_KEY"] else "Built-in FAQ (no API key)",
-            "Gemini model": cfg["GEMINI_MODEL"] if cfg["GEMINI_API_KEY"] else "-"}
-    return render_template("admin/system.html", info=info)
+    info = {
+        "Environment": cfg["ENV"],
+        "Maximum upload (MB)": cfg["MAX_CONTENT_LENGTH"] // (1024 * 1024),
+        "Secure cookies": cfg["SESSION_COOKIE_SECURE"],
+        "Chatbot mode": "Gemini live" if cfg["GEMINI_API_KEY"] else "Built-in FAQ (no API key)",
+    }
+    store = current_app.extensions["research"]
+    listing = store.output_listing() if store.available() else []
+    return render_template("admin/system.html", info=info, listing=listing)

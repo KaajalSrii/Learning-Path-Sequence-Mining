@@ -3,21 +3,7 @@
 popularity, clusters %}
 {% block content %}
 <h1>Research Engine Analytics</h1>
-{% if not r.available %}{{ unavailable(true) }}<p>Expected folder: <code>{{ directory }}</code></p>{% else %}
-<div class="panel research"><span class="src research">Run provenance</span>
-    <p>Engine version {{ manifest.engine_version }} &middot; generated {{ manifest.generated_utc }} &middot; Python {{
-        manifest.python }}, pandas {{ manifest.pandas }}</p>
-    <p>Minimum support {{ manifest.config.min_support_count }} learners &middot; primary level L{{
-        manifest.config.primary_level }} &middot; chronology assumptions {{ manifest.config.two_step_days }} / {{
-        manifest.config.one_step_days }} days</p>
-    {% set rec = manifest.reconciliation_with_audit %}<p>Phase 1 audit reconciliation: {% if not rec.audit_summary_found
-        %}<span class="pill gold">audit summary not found</span>{% elif rec.all_match %}<span class="pill good">all
-            checks match</span>{% else %}<span class="pill bad">mismatch, see manifest.json</span>{% endif %}</p>
-    <details>
-        <summary>Input file checksums (SHA-256)</summary>
-        <ul>{% for n, h in manifest.inputs_sha256.items() %}<li>{{ n }}: <code>{{ h }}</code></li>{% endfor %}</ul>
-    </details>
-</div>
+{% if not r.available %}{{ unavailable(true) }}{% else %}
 {{ level_switch(r) }}
 <div class="strip">
     <div><b>{{ r.summary.dataset.enrolment_records }}</b><span>enrolment records</span></div>
@@ -26,19 +12,37 @@ popularity, clusters %}
     <div><b>{{ r.level_summary.n_eligible_learners }}</b><span>eligible learners at L{{ r.level }}</span></div>
     <div><b>{{ r.level_summary.n_frequent_pairs }}</b><span>frequent pairs</span></div>
 </div>
-<h2>Preprocessing </h2>
-<div class="panel research">
-    <ul>{% for t in prep.treatments %}<li>{{ t }}</li>{% endfor %}</ul>
-    <p>Withdrawn records without an unregistration date: <strong>{{ prep.withdrawn_without_unregistration_date
-            }}</strong> ({{ prep.withdrawn_without_date_treatment }}).</p>
-    <p>Fail records with an unregistration date: <strong>{{ prep.fail_with_unregistration_date }}</strong> ({{
-        prep.fail_with_date_treatment }}).</p>
-</div>
+<details>
+    <summary><strong>Methodology &amp; Data Cleaning</strong></summary>
+    <div class="panel research" style="margin-top:.5rem">
+        <span class="src research">Run provenance</span>
+        <p>Engine version {{ manifest.engine_version }} &middot; generated {{ manifest.generated_utc }} &middot; Python
+            {{
+            manifest.python }}, pandas {{ manifest.pandas }}</p>
+        <p>Minimum support {{ manifest.config.min_support_count }} learners &middot; primary level L{{
+            manifest.config.primary_level }} &middot; chronology assumptions {{ manifest.config.two_step_days }} / {{
+            manifest.config.one_step_days }} days</p>
+        {% set rec = manifest.reconciliation_with_audit %}<p>Phase 1 audit reconciliation: {% if not
+            rec.audit_summary_found
+            %}<span class="pill gold">audit summary not found</span>{% elif rec.all_match %}<span class="pill good">all
+                checks match</span>{% else %}<span class="pill bad">mismatch, see manifest.json</span>{% endif %}</p>
+        <details>
+            <summary>Input file checksums (SHA-256)</summary>
+            <ul>{% for n, h in manifest.inputs_sha256.items() %}<li>{{ n }}: <code>{{ h }}</code></li>{% endfor %}</ul>
+        </details>
+        <h4 style="margin:1rem 0 .25rem">Preprocessing</h4>
+        <ul>{% for t in prep.treatments %}<li>{{ t }}</li>{% endfor %}</ul>
+        <p>Withdrawn records without an unregistration date: <strong>{{ prep.withdrawn_without_unregistration_date
+                }}</strong> ({{ prep.withdrawn_without_date_treatment }}).</p>
+        <p>Fail records with an unregistration date: <strong>{{ prep.fail_with_unregistration_date }}</strong> ({{
+            prep.fail_with_date_treatment }}).</p>
+    </div>
+</details>
 <h2>Sequences </h2>
 <div class="panel research">{{ ranked_table(r.ranked) }}{{ insufficient(r.insufficient, r.min_support) }}{{
     metric_guide(r) }}</div>
 <h2>Next-module evaluation against the popularity baseline</h2>
-<div class="panel research">
+<div class="panel apricot">
     <p class="muted">Learner-level cross-validation. Hit@k = the module actually taken next is in the top k. This
         measures agreement with history, not completion benefit.</p>
     <div class="tw">
@@ -66,7 +70,7 @@ popularity, clusters %}
     </div>
 </div>
 <h2>Popularity baseline</h2>
-<div class="panel research">{{ popularity(r) }}</div>
+<div class="panel peach">{{ popularity(r) }}</div>
 <h2>Clustering and validity </h2>
 <div class="panel research">{{ clusters(r) }}
     {% if r.validity %}<div class="grid2">
@@ -101,7 +105,7 @@ popularity, clusters %}
         if r.summary.clustering.stability_ari is not none else 'n/a' }}</p>{% endif %}
 </div>
 <h2>Concurrent co-enrolment rules</h2>
-<div class="panel research">
+<div class="panel apricot">
     <p class="muted">Association mining over modules studied in the same presentation. These are not sequences.</p>
     {% if r.association %}<div class="tw">
         <table>
@@ -121,23 +125,6 @@ popularity, clusters %}
                 </tr>{% endfor %}</tbody>
         </table>
     </div>{% else %}<p class="empty-note">No concurrent pair meets the minimum support.</p>{% endif %}
-</div>
-<h2>Output files</h2>
-<div class="tw">
-    <table>
-        <thead>
-            <tr>
-                <th>File</th>
-                <th class="n">Size (KB)</th>
-                <th class="n">Rows</th>
-            </tr>
-        </thead>
-        <tbody>{% for f in listing %}<tr>
-                <td>{{ f.name }}</td>
-                <td class="n">{{ f.size_kb }}</td>
-                <td class="n">{{ f.rows if f.rows is not none else '' }}</td>
-            </tr>{% endfor %}</tbody>
-    </table>
 </div>
 {{ limits(r) }}
 {% endif %}
