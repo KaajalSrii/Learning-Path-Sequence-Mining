@@ -16,12 +16,14 @@ popularity, clusters %}
     <summary><strong>Methodology &amp; Data Cleaning</strong></summary>
     <div class="panel research" style="margin-top:.5rem">
         <span class="src research">Run provenance</span>
-        <p>Engine version {{ manifest.engine_version }} &middot; generated {{ manifest.generated_utc }} &middot; Python {{
+        <p>Engine version {{ manifest.engine_version }} &middot; generated {{ manifest.generated_utc }} &middot; Python
+            {{
             manifest.python }}, pandas {{ manifest.pandas }}</p>
         <p>Minimum support {{ manifest.config.min_support_count }} learners &middot; primary level L{{
             manifest.config.primary_level }} &middot; chronology assumptions {{ manifest.config.two_step_days }} / {{
             manifest.config.one_step_days }} days</p>
-        {% set rec = manifest.reconciliation_with_audit %}<p>Phase 1 audit reconciliation: {% if not rec.audit_summary_found
+        {% set rec = manifest.reconciliation_with_audit %}<p>Phase 1 audit reconciliation: {% if not
+            rec.audit_summary_found
             %}<span class="pill gold">audit summary not found</span>{% elif rec.all_match %}<span class="pill good">all
                 checks match</span>{% else %}<span class="pill bad">mismatch, see manifest.json</span>{% endif %}</p>
         <details>
@@ -40,7 +42,7 @@ popularity, clusters %}
 <div class="panel research">{{ ranked_table(r.ranked) }}{{ insufficient(r.insufficient, r.min_support) }}{{
     metric_guide(r) }}</div>
 <h2>Next-module evaluation against the popularity baseline</h2>
-<div class="panel research">
+<div class="panel apricot">
     <p class="muted">Learner-level cross-validation. Hit@k = the module actually taken next is in the top k. This
         measures agreement with history, not completion benefit.</p>
     <div class="tw">
@@ -68,7 +70,7 @@ popularity, clusters %}
     </div>
 </div>
 <h2>Popularity baseline</h2>
-<div class="panel research">{{ popularity(r) }}</div>
+<div class="panel peach">{{ popularity(r) }}</div>
 <h2>Clustering and validity </h2>
 <div class="panel research">{{ clusters(r) }}
     {% if r.validity %}<div class="grid2">
@@ -103,7 +105,7 @@ popularity, clusters %}
         if r.summary.clustering.stability_ari is not none else 'n/a' }}</p>{% endif %}
 </div>
 <h2>Concurrent co-enrolment rules</h2>
-<div class="panel research">
+<div class="panel apricot">
     <p class="muted">Association mining over modules studied in the same presentation. These are not sequences.</p>
     {% if r.association %}<div class="tw">
         <table>

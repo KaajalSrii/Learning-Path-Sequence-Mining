@@ -5,7 +5,7 @@ import html
 
 from markupsafe import Markup
 
-NAVY, ROYAL, TEAL, AMBER, SLATE, INK = "#0b2545", "#1e4fd6", "#0f9a8e", "#d99a06", "#5b6b82", "#1b2a41"
+NAVY, ROYAL, TEAL, AMBER, SLATE, INK = "#435B43", "#B9654B", "#71805B", "#D5B56D", "#6C7268", "#30372F"
 
 
 def _e(s):
@@ -39,8 +39,8 @@ def hbar(items, title, fmt="{:.0f}", color=TEAL, ref=None, ref_label="", width=6
                    f'<text x="{left + bw + 6}" y="{y + 15}" class="cv">{_e(fmt.format(v))}</text>')
     if ref is not None:
         x = left + plot * ref / mx
-        out.append(f'<line x1="{x:.1f}" y1="{top - 6}" x2="{x:.1f}" y2="{h - 10}" stroke="{AMBER}" stroke-width="2" stroke-dasharray="5 4"/>'
-                   f'<text x="{x + 4:.1f}" y="{top - 10}" class="cl" fill="{AMBER}">{_e(ref_label)}</text>')
+        out.append(f'<line x1="{x:.1f}" y1="{top - 6}" x2="{x:.1f}" y2="{h - 10}" stroke="#984C39" stroke-width="2" stroke-dasharray="5 4"/>'
+                   f'<text x="{x + 4:.1f}" y="{top - 10}" class="cl" fill="#984C39">{_e(ref_label)}</text>')
     return _wrap("".join(out), title, width, h)
 
 
